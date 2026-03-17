@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.theming =
-    { osConfig, lib, ... }:
+    { config, ... }:
     {
       stylix.targets = {
         qt.enable = true;
@@ -8,8 +8,9 @@
         emacs.enable = false;
         neovim.enable = false;
       };
-      xdg.configFile."stylix/palette.scss".text = lib.concatMapAttrsStringSep "\n" (
-        name: value: "\$${name}: ${value};"
-      ) osConfig.stylix.base16Scheme;
+      xdg.configFile."stylix/palette.scss".source = config.lib.stylix.colors {
+        template = ./_templates/palette.scss.mustache;
+        extension = ".scss";
+      };
     };
 }
