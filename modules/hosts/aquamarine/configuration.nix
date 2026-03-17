@@ -48,6 +48,7 @@
           };
 
           uni-stuff.bd.enable = true;
+          uni-stuff.adc.enable = true;
         };
 
         # nixpkgs.overlays = [
@@ -114,7 +115,8 @@
           thunderbird
           aseprite
           libreoffice-qt-fresh
-          rars
+          telegram-desktop
+          antigravity
         ];
 
         environment.sessionVariables = {
