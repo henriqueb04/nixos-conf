@@ -17,8 +17,9 @@
       emacs = (
         (pkgs.emacsPackagesFor (
           pkgs.emacs.override {
-            toolkit = "lucid";
-            withX = true;
+            # toolkit = "lucid";
+            # withX = true;
+            withPgtk = true;
             withImageMagick = true;
           }
         )).emacsWithPackages
@@ -39,6 +40,7 @@
                   tree-sitter-yaml
                   tree-sitter-rust
                   tree-sitter-tsx
+                  tree-sitter-rust
                   tree-sitter-grammars-svelte
                 ]
               )
@@ -54,6 +56,7 @@
             en_US
           ]
         ))
+        copilot-language-server
       ];
     in
     {
