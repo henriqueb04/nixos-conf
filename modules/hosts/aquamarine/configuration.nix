@@ -19,7 +19,7 @@
           bluetooth
           cli
           deskutils
-          flatpak
+          # flatpak
           fonts
           gaming
           grub
@@ -29,6 +29,9 @@
           power
           stylix
           users
+          image-editing
+          kdeConnect
+          virt-manager
 
           uni-stuff
         ]
@@ -47,7 +50,6 @@
             olympus.enable = lib.mkForce true;
           };
 
-          uni-stuff.bd.enable = true;
           uni-stuff.adc.enable = true;
         };
 
@@ -104,25 +106,28 @@
         programs.firefox.enable = true;
 
         environment.systemPackages = with pkgs; [
-          obsidian
+          # obsidian
           lua
           easyeffects
-          jupyter-all
+          # jupyter-all
           logisim-evolution
-          krita
           rnote
-          blockbench
+          # blockbench
           thunderbird
-          aseprite
-          libreoffice-qt-fresh
-          telegram-desktop
-          antigravity
+          libreoffice-qt-stable
+          self.packages.${pkgs.system}.usagi
+          quickshell
+          godot
+          # clamav
         ];
+
+        # services.clamav.daemon.enable = true;
+        # services.clamav.updater.enable = true;
 
         environment.sessionVariables = {
           ZDOTDIR = "/home/henrique/.config/zsh/";
-          VISUAL = "nvim";
-          EDITOR = "nvim";
+          VISUAL = "em";
+          EDITOR = "em";
         };
       };
     };

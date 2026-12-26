@@ -49,6 +49,7 @@ lib.checkListOfEnum "${pname}: theme variants"
     dontPatchELF = true;
     dontRewriteSymlinks = true;
     dontDropIconThemeCache = true;
+    dontWrapQtApps = true;
 
     postPatch = ''
       patchShebangs install.sh

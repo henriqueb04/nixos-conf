@@ -8,8 +8,16 @@
     }:
     {
       options = {
+        myNixos.gaming.ntsync.enable = lib.mkOption {
+          description = "Whether to enable the ntsync driver.";
+          default = true;
+        };
         myNixos.gaming.gamemode.enable = lib.mkOption {
           description = "Whether to enable gamemode.";
+          default = true;
+        };
+        myNixos.gaming.mangohud.enable = lib.mkOption {
+          description = "Whether to enable mangohud.";
           default = true;
         };
         myNixos.gaming.gamescope.enable = lib.mkOption {
@@ -35,13 +43,16 @@
       };
 
       config = {
-        programs.gamemode.enable = lib.mkIf config.myNixos.gaming.gamemode.enable true;
-        programs.gamescope.enable = lib.mkIf config.myNixos.gaming.gamescope.enable true;
-        programs.steam.enable = lib.mkIf config.myNixos.gaming.steam.enable true;
-        programs.steam.remotePlay.openFirewall = lib.mkIf config.myNixos.gaming.steam.enable true;
-        programs.steam.gamescopeSession.enable = lib.mkIf (
-          config.myNixos.gaming.steam.enable && config.myNixos.gaming.gamescope.enable
-        ) true;
+        boot.kernelModules = [ "ntsync" ];
+        programs.gamemode.enable = config.myNixos.gaming.gamemode.enable;
+        programs.gamescope.enable = config.myNixos.gaming.gamescope.enable;
+        programs.steam = {
+          enable = config.myNixos.gaming.steam.enable;
+          remotePlay.openFirewall = config.myNixos.gaming.steam.enable;
+          gamescopeSession.enable =
+            config.myNixos.gaming.steam.enable && config.myNixos.gaming.gamescope.enable;
+          extraCompatPackages = [ pkgs.proton-ge-bin ];
+        };
         environment = {
           sessionVariables = lib.mkIf config.myNixos.gaming.steam.enable {
             STEAM_EXTRA_COMPAT_TOOLS_PATHS = "/home/henrique/.steam/root/compatibilitytools.d/";
@@ -49,6 +60,7 @@
           systemPackages =
             with pkgs;
             [ ]
+            ++ lib.optional config.myNixos.gaming.mangohud.enable mangohud
             ++ lib.optional config.myNixos.gaming.heroic.enable heroic
             ++ lib.optionals config.myNixos.gaming.minecraft.enable [
               jdk25

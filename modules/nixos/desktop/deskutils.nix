@@ -6,13 +6,12 @@
       wl-clipboard
       kanata-with-cmd
       dunst
-      wofi
-      ags
+      rofi
       playerctl
       brightnessctl
-      swww
+      awww
       pavucontrol
-      kitty
+      foot
       vlc
     ];
   };

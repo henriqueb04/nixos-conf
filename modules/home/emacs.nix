@@ -1,7 +1,14 @@
 {
   flake.modules.homeManager.emacs =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      inputs,
+      ...
+    }:
     let
+      qml-support = inputs.nix-qml-support.packages.${pkgs.system};
+
       # This is for svelte-ts-mode
       tree-sitter-grammars-svelte = pkgs.tree-sitter.buildGrammar {
         language = "svelte";
@@ -17,38 +24,31 @@
       emacs = (
         (pkgs.emacsPackagesFor (
           pkgs.emacs.override {
-            # toolkit = "lucid";
             # withX = true;
+            # toolkit = "lucid";
+            # withImageMagick = true;
             withPgtk = true;
-            withImageMagick = true;
           }
         )).emacsWithPackages
           (p: [
+            p.breadcrumb
+            p.pdf-tools
             p.vterm
-            (
-              p.treesit-grammars.with-grammars (
-                grammars: with grammars; [
-                  tree-sitter-nix
-                  tree-sitter-c
-                  tree-sitter-cpp
-                  tree-sitter-python
-                  tree-sitter-java
-                  tree-sitter-javascript
-                  tree-sitter-typescript
-                  tree-sitter-jsdoc
-                  tree-sitter-css
-                  tree-sitter-yaml
-                  tree-sitter-rust
-                  tree-sitter-tsx
-                  tree-sitter-rust
-                  tree-sitter-grammars-svelte
+            (p.treesit-grammars.with-grammars (
+              grammars:
+              (
+                (map (
+                  x: if (x == grammars.tree-sitter-svelte) then tree-sitter-grammars-svelte else x
+                ) pkgs.tree-sitter.allGrammars)
+                ++ [
+                  qml-support.tree-sitter-qmljs
                 ]
               )
-            )
+            ))
           ])
       );
       emacs-deps = with pkgs; [
-        emacs-all-the-icons-fonts
+        nerd-fonts.symbols-only
         emacs-lsp-booster
         (hunspell.withDicts (
           dicts: with dicts; [
@@ -57,10 +57,29 @@
           ]
         ))
         copilot-language-server
+	python3
       ];
+
+      # emacs cli runner
+      em = pkgs.writeShellApplication {
+        name = "em";
+        runtimeInputs = [ emacs ] ++ emacs-deps;
+        text = ''
+          if [[ "$(emacsclient -e '(daemonp)')" != "t" ]]; then
+            echo "Starting daemon..."
+            emacs --daemon;
+            sleep 10;
+          fi
+          if [[ "$(emacsclient -e '(length (frame-list))')" -eq "1" ]]; then
+            emacsclient -nc "$@"
+          else
+            emacsclient -n "$@"
+          fi
+        '';
+      };
     in
     {
-      home.packages = emacs-deps;
+      home.packages = [ em ] ++ emacs-deps;
       programs.emacs.enable = true;
       programs.emacs.package = emacs;
       services.emacs.enable = true;

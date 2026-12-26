@@ -3,8 +3,9 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
-        protonvpn-gui
-        # protonvpn-cli
+        (proton-vpn.overridePythonAttrs {
+          dontCheckPythonMetadata = true;
+        })
         wireguard-tools
       ];
     };

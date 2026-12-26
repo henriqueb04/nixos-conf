@@ -6,8 +6,8 @@
   imports = (with self.modules.homeManager; [
     direnv
     emacs
-    intellij
-    kitty
+    # intellij
+    foot
     neovim
     niri
     nixDev
@@ -15,6 +15,7 @@
     vpn
     theming
     zsh
+    gpg
   ]);
 
   config = {

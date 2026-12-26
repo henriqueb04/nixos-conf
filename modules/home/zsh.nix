@@ -11,7 +11,7 @@
         dotDir = "${config.xdg.configHome}/zsh";
         prezto = {
           enable = true;
-          editor.keymap = "vi";
+          # editor.keymap = "vi";
           pmodules = [
             "autosuggestions"
             "environment"

@@ -6,6 +6,8 @@
         nerd-fonts.jetbrains-mono
         nerd-fonts.roboto-mono
         nerd-fonts.recursive-mono
+        inter-nerdfont
+        work-sans
         recursive
       ];
     };
